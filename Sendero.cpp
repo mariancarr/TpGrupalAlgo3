@@ -27,6 +27,10 @@ void caminos(tablero& table, pos p, int accum, pos prevPos) {
     }
     int y = table[0].size();
 
+    if(table[x-1][y-1] == '#'){
+        return;
+    }
+
     accum++;
     //Caso una fila y una columna
     if(x==1 && x==y){
