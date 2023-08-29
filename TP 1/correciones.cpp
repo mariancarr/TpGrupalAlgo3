@@ -2,7 +2,7 @@
 #include<vector>
 #include <algorithm>
 using namespace std;
-
+int mod = 1000000007;
 
 
 bool criterio(vector<double> &x , vector<double>& y) {
@@ -10,17 +10,13 @@ bool criterio(vector<double> &x , vector<double>& y) {
 }
 
 int solucion(vector<vector<double>> a){
-    int mod = 1;
-    for (int w = 0; w < 8; w++){
-        mod = mod * 10;
-    }
     sort(a.begin(), a.end(), criterio);
     int minimo = 0;
     double repes;
     for (vector<double> trio : a) {
         repes += trio[0];
         minimo += (trio[1] * repes);
-        minimo = minimo % (mod + 7);
+        minimo = minimo % mod;
     }
 
     return minimo;
