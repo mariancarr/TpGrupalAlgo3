@@ -3,19 +3,24 @@
 #include <algorithm>
 using namespace std;
 
+
+
 bool criterio(vector<double> &x , vector<double>& y) {
     return x[2] < y[2];
 }
 
 int solucion(vector<vector<double>> a){
+    int mod = 1;
+    for (int w = 0; w < 8; w++){
+        mod = mod * 10;
+    }
     sort(a.begin(), a.end(), criterio);
-    double minimo = 0;
+    int minimo = 0;
     double repes;
     for (vector<double> trio : a) {
         repes += trio[0];
-        for(int i = 0; i < repes;  i++){
-            minimo += trio[1];
-        }
+        minimo += (trio[1] * repes);
+        minimo = minimo % (mod + 7);
     }
 
     return minimo;
@@ -44,12 +49,7 @@ int main() {
             entradas[i][2] = coeficiente;
         }
 
-        int mod = 1;
-        for (int w = 0; w < 9; w++){
-            mod = mod * 10;
-        }
         int res = solucion(entradas);
-        res = res  %  (mod + 7);
         cout << res << endl;
     }
 
