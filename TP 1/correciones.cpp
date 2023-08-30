@@ -10,15 +10,19 @@ bool criterio(vector<double> &x , vector<double>& y) {
 }
 
 int solucion(vector<vector<double>> a){
-    sort(a.begin(), a.end(), criterio);
-    int minimo = 0;
-    double repes;
-    for (vector<double> trio : a) {
-        repes += trio[0];
-        minimo += (trio[1] * repes);
-        minimo = minimo % mod;
+    if(a.size() == 0){
+        return 0;
     }
 
+    sort(a.begin(), a.end(), criterio);
+    long minimo = 0;
+    long repes = 0;
+    for (vector<double> trio : a) {
+        repes += trio[0];
+        int aux = trio[1];
+        minimo += aux * repes ;
+        minimo = minimo % mod;
+    }
     return minimo;
 }
 
