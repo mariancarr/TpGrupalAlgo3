@@ -3,28 +3,67 @@
 #include <iostream>
 #include<vector>
 using namespace std;
-bool sol;
 
-void saldos(vector<int> &libro,int total, int i,vector<vector<bool>> &signos){
-    if(i==libro.size()){
-        sol = (total == 0);
+int mid;
+int total;
+vector<int> libro;
+vector<vector<bool>> datos;
+vector<vector<bool>> signos;
+
+int sum (vector<int> &v){
+    int res = 0;
+    for (int i:v) {
+        res += i;
+    }
+    return res;
+}
+
+void saldos(int i, int t){
+
+    if(i == libro.size()-1){
+        if(t-libro[i]==total)
+            datos[i][mid + t - libro[i]] = true;
+        if(t+libro[i]==total)
+            datos[i][mid + t + libro[i]] = true;
         return;
     }else{
-        saldos(libro,total - libro[i],i+1,signos); //-
-        if(sol){signos[0][i]= true;}
-        saldos(libro,total + libro[i],i+1,signos); //+
-        if(sol){signos[1][i]= true;}
+        saldos(i+1, t - libro[i]);
+        saldos(i+1, t + libro[i]);
+        if(datos[i+1][mid+t-libro[i]-libro[i+1]] || datos[i+1][mid+t-libro[i]+libro[i+1]])
+            datos[i][mid+t-libro[i]] = true;
+        if(datos[i+1][mid+t+libro[i]-libro[i+1]] || datos[i+1][mid+t+libro[i]+libro[i+1]])
+            datos[i][mid+t+libro[i]] = true;
+
         return;
     }
+
 }
-vector<char> solucion (vector<vector<bool>> &signos){
+
+void sig (int i,int t){
+    if(i < libro.size()){
+        if(datos[i][(mid+t-libro[i])]){
+            signos[0][i]=true;
+            sig(i+1,t-libro[i]);
+        }
+        if(datos[i][(mid+t+libro[i])]){
+            signos[1][i]=true;
+            sig(i+1,t+libro[i]);
+        }
+    }
+}
+
+vector<char> solucion (){
+    saldos(0,0);
+    sig(0,0);
     vector<char> res;
     for(int i = 0; i < signos[0].size(); i++){
         if(signos[0][i] && signos[1][i]){
             res.push_back('?');
         }else{
-            if(signos[0][i]){ res.push_back('-');}
-            else{ res.push_back('+');}
+            if(signos[0][i])
+                res.push_back('-');
+            if(signos[1][i])
+                res.push_back('+');
         }
     }
     return res;
@@ -38,23 +77,32 @@ int main() {
 
     for (int j = 0; j < casos; j++) {
 
-        int n, total; // Cantidad de entredas y total
-        cin >> n >> total;
+        int n, w; // Cantidad de entredas y total
+        cin >> n >> w;
 
-        vector<int> libro(n,0);
-
+        int x;
         // Leer el libro
         for (int i = 0; i < n; i++) {
-                cin >> libro[i];
+            cin >> x;
+            libro.push_back(x/100);
         }
-        vector<vector<bool>> signos (2,( vector<bool>(n,false))); //primera fila si es -, segunda si es +
-        saldos(libro,-total,0,signos);
+        total = w/100;
 
-        vector<char> res = solucion(signos);
+        signos = vector<vector<bool>>  (2,( vector<bool>(n,false)));
 
-        for (int i = 0; i < res.size(); i++) {
-            cout << res[i];
+        mid = sum(libro);
+        datos = vector<vector<bool>> (n,vector<bool>(2*mid+1,false));
+
+
+
+        vector<char> res = solucion();
+
+        for (char c:res) {
+            cout << c;
         }
+        cout << endl;
     }
+
+
     return 0;
 }
