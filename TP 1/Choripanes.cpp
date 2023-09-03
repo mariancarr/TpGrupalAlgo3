@@ -1,77 +1,117 @@
 #include <iostream>
-#include<vector>
+#include <vector>
 #include <algorithm>
-using namespace std;
+#include <set>
 
-/*Escribo la idea principal aca arriba
- * Es una especie de algoritmo goloso, divide los puestos segun la cantidad de proveedurias
- * Despues, calcula el promedio entre todos los puestos de cada subvector y agarra el mas cercano tomando
- * el menor si hay varios a la misma distancia
- * Despues, suma la distancia de la proveeduria a cada uno de los otros puestos y se devuelve como tupla el
- * puesto promedio del subvector y la distancia total
- * La funcion solucion junta los puestos en un vector y calcula la suma de todos
+using namespace std;
+int inf = 1e9;
+
+/* Me da paja comentar linea por linea asi que lo hago aca
+ * La idea principal es hacerse una tabla que calcule el costo de poner la proveeduria en ese puesto
+ * Si hay mas de una opcion (el primer ejemplo del tp para poner la primera proveeduria podes ponerla en 5 o 15),
+ * calcula la de menor costo de todas las opciones.
+ * En la tabla se va dejando el menor costo posible de todos y ademas me voy guardando todas las soluciones posibles
+ * para compararlas al final. Si encuentro una solucion mejor que la que tenia, vacio el set y agrego la solucion hallada.
+ * Uso sets para evitar repetidos.
+ * La ultima columna de la tabla tiene el costo minimo de la fila esa.
+ * Para encontrar el costo minimo agarro y voy a la posicion de mas arriba a la derecha.
+ * Para ver la solucion lexicograficamente minima hago min con todas las soluciones posibles que tengo.
+ * Otra cosa, solucionesNivel me dice las soluciones que tenia cuando termine la ultima fila, me sirve para poder
+ * analizar todas las combinaciones posibles de las soluciones que ya tenia. Me las guardo aparte porque si voy
+ * modificando solucionesPosibles hay cosas que van a loopear mal (creo)
  */
 
-//Tiene varios fors y whiles porque no supe bien como reducirlo, pero seguro se puede
 
-pair<int, int> subVector(vector<int> puestos, int inicio, int fin){
-    pair<int, int> res;
-    vector<int> subVectorPuestos;
-    while(inicio<fin){
-        subVectorPuestos.push_back(puestos[inicio]);
-        inicio++;
-    }
-    int suma = 0;
-    for(int i = 0; i<subVectorPuestos.size();i++){
-        suma += subVectorPuestos[i];
-    }
-    int promedio = suma/subVectorPuestos.size();
-    int distancia = abs(subVectorPuestos[0]-promedio);
-    int puesto = subVectorPuestos[0];
-    for(int i = 1; i<subVectorPuestos.size();i++){
-        if(abs(subVectorPuestos[i]-promedio)<distancia){
-            distancia = abs(subVectorPuestos[i]-promedio);
-            puesto = subVectorPuestos[i];
+set<set<int>> solucionesPosibles;
+set<set<int>> solucionesNivel;
+int cantPuestos, cantProv;
+
+pair<int, set<int>> costoPosicion(int fila, int columna, vector<int>& puestos, set<int> solucion){
+    //Columna es cantidad de proveedurias que me faltan poner y fila es el indice de puestos
+    int costo = 0;
+    if(fila==cantProv){ //Si estoy en la ultima fila, todavia no puse ninguna proveeduria, devuelvo infinito
+        return {inf,set<int>()};
+    } else {
+        if(fila == cantProv-1){ //Si no puse ninguna proveeduria, puedo poner en cualquier puesto, entonces calculo la suma
+            for(int i = 0; i<puestos.size();i++){
+                costo += abs(puestos[i]-puestos[columna]);
+            }
+        } else {
+            for(int i = 0; i<puestos.size();i++){ //Calcula el costo como si pusiese la proveeduria en puestos[columna]
+                int minParcial;
+                int provMasCercana = inf;
+                int puesto = puestos[i];
+                if(i!=columna) {
+                        for (int j: solucion) {
+                            minParcial = min(abs(puesto - j), abs(puesto - puestos[columna]));
+                            provMasCercana = min(minParcial, provMasCercana);
+                        }
+                    costo += provMasCercana;
+                }
+            }
         }
     }
-    for(int i = 0;i<subVectorPuestos.size();i++){
-        res.second += abs(subVectorPuestos[i]-puesto);
-    }
-    res.first = puesto;
-    return res;
+    solucion.insert(puestos[columna]);
+    return {costo, solucion};
 }
 
-pair<int, vector<int>> solucion(vector<int>& puestos, int proveedurias){
-    pair<int, vector<int>> res;
-    res.first = 0;
-    int promedio = puestos.size()/proveedurias;
-    vector<int> ubicacionPuestos;
-    int i = 0;
-    while(i<puestos.size()) {
-        if(i+2*promedio<=puestos.size()) {
-            ubicacionPuestos.push_back(subVector(puestos, i, i + promedio).first);
-            res.first += (subVector(puestos, i, i + promedio).second);
-        } else {
-            if(ubicacionPuestos.size() != proveedurias) { //Este if lo puse porque si no hay casos en los que ponia proveedurias de mas
-                ubicacionPuestos.push_back(subVector(puestos, i, puestos.size()).first);
+void llenarTabla(vector<vector<int>>& tabla, vector<int>& puestos){
+    for(int filas = tabla.size()-1; filas!=-1;filas--){
+        int minFila = inf;
+        solucionesPosibles = solucionesNivel;
+        solucionesNivel.clear();
+        for(int columnas = 0; columnas<tabla[0].size();columnas++){
+            if(filas == tabla.size()-1){ //Si estoy en la ultima fila devuelvo infinito porque no puse ninguna proveeduria
+                tabla[filas][columnas] = inf;
+            } else if(columnas == tabla[0].size()-1){ //En la ultima columna va el minimo de la fila
+                    tabla[filas][columnas] = minFila;
+                    solucionesPosibles = solucionesNivel;
+            } else if (filas == cantProv-1){
+                //La anteultima fila es un caso aparte porque si no el for de abajo no va a andar porque solucionesPosibles aca es 0
+                set<int> solucion;
+                pair<int, set<int>> costoP = costoPosicion(filas, columnas, puestos, solucion);
+                tabla[filas][columnas] = costoP.first;
+                if(costoP.first == minFila){ //Si el costo es igual al que tenia, agrego la solucion hallada a solucionesNivel
+                    solucionesNivel.insert(costoP.second);
+                }
+                if (costoP.first < minFila) { //Si es menor, actualizo minFila, limpio las solucionesNivel e inserto la nueva solucion
+                    minFila = tabla[filas][columnas];
+                    solucionesNivel.clear();
+                    solucionesNivel.insert(costoP.second);
+                }
+            } else { //Esto hace medio que lo mismo de arriba pero no podia meterlo aca porque iba a loopear mal
+                pair<int, set<int>> costoP = {inf,set<int>()};
+                for(set<int> i : solucionesPosibles) {
+                    if (!i.count(puestos[columnas])) { //La unica diferencia es que se fija esto para no analizar donde ya puse una proveeduria
+                        pair<int, set<int>> costoAnalizar = costoPosicion(filas, columnas, puestos, i);
+                        if (costoP.first > costoAnalizar.first) { //Este if busca el menor costo de todas las soluciones que me daba solucionesNivel
+                            costoP = costoAnalizar;
+                            tabla[filas][columnas] = costoP.first;
+                        }
+                        if (costoP.first <= minFila) {
+                            if (costoP.first < minFila) {
+                                minFila = tabla[filas][columnas];
+                                solucionesNivel.clear();
+                            }
+                            solucionesNivel.insert(costoP.second);
+                        }
+                    }
+                }
             }
-            res.first += (subVector(puestos, i, puestos.size()).second);
         }
-        i += promedio;
     }
-    res.second = ubicacionPuestos;
-    return res;
 }
 
 int main() {
     int cantCasos;
     cin >> cantCasos;
-    int cantPuestos, cantProv = 0;
-    vector<int> puestos;
 
     for(int j = 0; j < cantCasos; j++){
         cin >> cantPuestos >> cantProv;
-        puestos = vector<int>(cantPuestos, 0);
+        vector<int> puestos = vector<int>(cantPuestos, 0);
+        vector<vector<int>> tabla = vector<vector<int>> (cantProv+1, (vector<int>(cantPuestos+1,0)));
+        solucionesPosibles = set<set<int>>();
+        solucionesNivel = set<set<int>>();
         int x;
 
         for (int i = 0; i < puestos.size(); i++) {
@@ -79,18 +119,24 @@ int main() {
             puestos[i] = x;
         }
 
+        if(cantProv != cantPuestos) {
+            llenarTabla(tabla, puestos);
+            cout << tabla[0][tabla[0].size()-1] << endl;
 
-        pair<int, vector<int>> res = solucion(puestos, cantProv);
-        cout << res.first << endl;
-
-        if(res.second.size()==1){
-            cout << res.second[0] << endl;
-        } else {
-            for (int i = 0; i < res.second.size() - 1; i++) {
-                cout << res.second[i] << " ";
+            set<int> res = {inf};
+            for(set<int> i : solucionesPosibles){ //Busco la lexicograficamente minima
+                res = min(res, i);
             }
-            cout << res.second[res.second.size() - 1] << endl;
-        } //Este if y else lo hago para que queden bien los espacios
+
+            for(int num : res){
+                cout << num << " ";
+            }
+        } else {
+            cout << 0 << endl;
+            for(int num : puestos){
+                cout << num << " ";
+            }
+        }
     }
 
     return 0;
