@@ -2,11 +2,13 @@
 #include <iostream>
 #include<vector>
 using namespace std;
+
 int mid;
 int total;
 vector<int> libro;
 vector<vector<bool>> datos;
 vector<char> res;
+
 int sum (vector<int> &v){
     int sol = 0;
     for (int i:v) {
@@ -14,6 +16,7 @@ int sum (vector<int> &v){
     }
     return sol;
 }
+
 void saldos(int i, int t) {
     if (i == libro.size() - 1) {
         datos[i][mid + t - libro[i]] = (t - libro[i] == total);
@@ -31,24 +34,21 @@ void saldos(int i, int t) {
         return;
     }
 }
+
 void solucion (int i,int t){
     if(i < libro.size()){
         if(datos[i][(mid+t-libro[i])]){
-            if(res[i]==' '){
+            if(res[i]==' ')
                 res[i]='-';
-            }
-            if(res[i]=='+'){
+            if(res[i]=='+')
                 res[i]='?';
-            }
             solucion(i+1,t-libro[i]);
         }
         if(datos[i][(mid+t+libro[i])]){
-            if(res[i]==' '){
+            if(res[i]==' ')
                 res[i]='+';
-            }
-            if(res[i]=='-'){
+            if(res[i]=='-')
                 res[i]='?';
-            }
             solucion(i+1,t+libro[i]);
         }
     }
