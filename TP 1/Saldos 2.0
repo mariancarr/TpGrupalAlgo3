@@ -1,3 +1,4 @@
+//tira time limit exceeded pero en principio anda
 #include <iostream>
 #include<vector>
 using namespace std;
@@ -7,11 +8,11 @@ vector<int> libro;
 vector<vector<bool>> datos;
 vector<char> res;
 int sum (vector<int> &v){
-    int res = 0;
+    int sol = 0;
     for (int i:v) {
-        res += i;
+        sol += i;
     }
-    return res;
+    return sol;
 }
 void saldos(int i, int t){
     if(i == libro.size()-1){
@@ -23,6 +24,7 @@ void saldos(int i, int t){
     }else{
         saldos(i+1, t - libro[i]);
         saldos(i+1, t + libro[i]);
+
         if(datos[i+1][mid+t-libro[i]-libro[i+1]] || datos[i+1][mid+t-libro[i]+libro[i+1]])
             datos[i][mid+t-libro[i]] = true;
         if(datos[i+1][mid+t+libro[i]-libro[i+1]] || datos[i+1][mid+t+libro[i]+libro[i+1]])
@@ -30,7 +32,7 @@ void saldos(int i, int t){
         return;
     }
 }
-void sol (int i,int t){
+void solucion (int i,int t){
     if(i < libro.size()){
         if(datos[i][(mid+t-libro[i])]){
             if(res[i]=='#'){
@@ -39,7 +41,7 @@ void sol (int i,int t){
             if(res[i]=='+'){
                 res[i]='?';
             }
-            sol(i+1,t-libro[i]);
+            solucion(i+1,t-libro[i]);
         }
         if(datos[i][(mid+t+libro[i])]){
             if(res[i]=='#'){
@@ -48,7 +50,7 @@ void sol (int i,int t){
             if(res[i]=='-'){
                 res[i]='?';
             }
-            sol(i+1,t+libro[i]);
+            solucion(i+1,t+libro[i]);
         }
     }
 }
@@ -71,7 +73,7 @@ int main() {
         datos = vector<vector<bool>> (n,vector<bool>(2*mid+1,false));
         res = vector<char>(n,'#');
         saldos(0,0);
-        sol(0,0);
+        solucion(0,0);
         for (char c:res) {
             cout << c;
         }
@@ -79,3 +81,4 @@ int main() {
     }
     return 0;
 }
+
