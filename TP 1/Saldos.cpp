@@ -79,6 +79,7 @@ int main() {
 
         int n, w; // Cantidad de entredas y total
         cin >> n >> w;
+        libro = vector<int>();
 
         int x;
         // Leer el libro
