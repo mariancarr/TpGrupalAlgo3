@@ -91,7 +91,7 @@ int main() {
         signos = vector<vector<bool>>  (2,( vector<bool>(n,false)));
 
         mid = sum(libro);
-        datos = vector<vector<bool>> (n+1,vector<bool>(2*mid+1,false));
+        datos = vector<vector<bool>> (n,vector<bool>(2*mid+1,false));
 
 
 
