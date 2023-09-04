@@ -5,7 +5,7 @@ int mid;
 int total;
 vector<int> libro;
 vector<vector<bool>> datos;
-vector<cha> res;
+vector<char> res;
 int sum (vector<int> &v){
     int res = 0;
     for (int i:v) {
