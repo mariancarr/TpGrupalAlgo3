@@ -2,10 +2,11 @@
 #include <vector>
 #include <stdlib.h>
 #include <climits>
-#include <algorithm>
+
 using namespace std;
 int inf = 1e9;
 int minimo = INT_MAX;
+vector<int> mejorDis;
 
 int coste(const vector<int>& puesto, const vector<int>& prove) {
     int cost = 0;
@@ -24,12 +25,23 @@ int coste(const vector<int>& puesto, const vector<int>& prove) {
 }
 
 void provedurias(vector<int> puesto, int i, vector<int> proves, int cantProves){
-
     if (i == puesto.size()) {
         if (cantProves == 0) {
             int res = coste(puesto, proves);
-            minimo = min(minimo, res);
+            if(res < minimo){
+                minimo =  res;
+                mejorDis = proves;
+            }
+
         }
+        return;
+    }
+
+    if(proves.size() +(puesto.size()-i)< cantProves){
+        return;
+    }
+
+    if(proves.size() + (puesto.size()-i) < cantProves){
         return;
     }
 
@@ -50,7 +62,7 @@ int main() {
 
     for(int j = 0; j < cantCasos; j++) {
         minimo = INT_MAX;
-
+        mejorDis = {};
         int cantPuestos, cantProv;
         cin >> cantPuestos >> cantProv;
         vector<int> puestos = vector<int>(cantPuestos, 0);
@@ -65,7 +77,11 @@ int main() {
              provedurias(puestos, 0, {}, cantProv);
         }
 
-       cout << minimo << endl;
+        cout << minimo << endl;
+        for(int u = 0; u < mejorDis.size(); u++){
+            cout<< mejorDis[u] << endl;
+        }
+
     }
     return 0;
 }
