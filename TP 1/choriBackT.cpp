@@ -24,7 +24,7 @@ int coste(const vector<int>& puesto, const vector<int>& prove) {
     return cost;
 }
 
-void provedurias(vector<int>& puesto, int i, vector<int>& proves, int cantProves){
+void provedurias(vector<int> puesto, int i, vector<int> proves, int cantProves){
     if (i == puesto.size()) {
         if (cantProves == 0) {
             int res = coste(puesto, proves);
