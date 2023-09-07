@@ -54,15 +54,15 @@ void saldos(int i, int t) {
 }
 
 void solucion (int i,int t){
-    if(i < libro.size()&& res[i]!='?'){
-        if(datos[i][mid+t-libro[i]]==1 && res[i] != '-'){
+    if(i < libro.size() && res[i]!='?'){
+        if(datos[i][mid+t-libro[i]] == 1){
             if(res[i]=='#')
                 res[i]='-';
             if(res[i]=='+')
                 res[i]='?';
             solucion(i+1,t-libro[i]);
         }
-        if(datos[i][mid+t+libro[i]]==1 && res[i] != '+'){
+        if(datos[i][mid+t+libro[i]] == 1){
             if(res[i]=='#')
                 res[i]='+';
             if(res[i]=='-')
@@ -92,7 +92,6 @@ int main() {
         res = vector<char>(n,'#');
         saldos(0,0);
         solucion(0,0);
-
 
         for (char c:res) {
             cout << c;
