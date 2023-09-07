@@ -87,7 +87,6 @@ int main() {
             libro.push_back(x/100);
         }
         total = w/100;
-        signos = vector<vector<bool>> (2,vector<bool>(n,false));
         mid = sum(libro);
         datos = vector<vector<int>> (n,vector<int>(2*mid+1,-1));
         res = vector<char>(n,'#');
