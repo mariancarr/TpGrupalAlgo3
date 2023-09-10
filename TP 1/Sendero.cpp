@@ -5,12 +5,11 @@ typedef pair<int,int> pos;
 typedef vector<vector<char>> tablero;
 
 
-pair<bool, int> minimo = {false, 0};
-pair<bool, int> maximo = {false, 0};
+pair<bool, int> minimo;
+pair<bool, int> maximo;
 
 
 bool estaDispo(tablero& t, pos p){
-
     int x = t.size();
     int y = t[0].size();
     bool res = false;
@@ -18,29 +17,24 @@ bool estaDispo(tablero& t, pos p){
         res = true;
     }
     return res;
-
 }
 
 void caminos(tablero& table, pos p, int accum, pos prevPos) {
-    char guardar;
     int x = table.size();
-    if(x==0){
+    if(x==0)
         return;
-    }
+
     int y = table[0].size();
-
-    if(table[x-1][y-1] == '#'){
+    if(table[x-1][y-1] == '#')
         return;
-    }
-
 
     //Caso una fila y una columna
     if(x==1 && x==y){
         if(table[0][0] != '#'){
             minimo = {true, 0};
             maximo = {true, 0};
-            return;
         }
+        return;
     }
 
     //Caso una fila
@@ -60,7 +54,6 @@ void caminos(tablero& table, pos p, int accum, pos prevPos) {
 
     //Caso una columna
     if(y==1){
-
         bool valido = true;
         for(int i = 1; i<x-1;i++){
             if((table[i][0] == 'L') || (table[i][0] == '#')){
@@ -75,19 +68,11 @@ void caminos(tablero& table, pos p, int accum, pos prevPos) {
     }
 
     if (estaDispo(table, p)) {
-        accum++; //Aca meto banda de if que la vd q sirven para recortar apenas algun nodo, pero la verdad lo hice por comodidad para ver que estuviese haciendo las cosas bien. Se pueden sacar varios if.
-        if (p.first == 0 && p.second == 0) { //Esto no hace falta me di cuenta desp, si quieren se borra
+        accum++;
+        if (p.first == 0 && p.second == 0) {
             table[p.first][p.second] = '#';
-            pair<int, int> right;
-            right.first = p.first;
-            right.second = p.second + 1;
-            caminos(table, right, accum, p);
-
-
-            pair<int, int> down;
-            down.first = p.first + 1;
-            down.second = p.second;
-            caminos(table, down, accum, p);
+            caminos(table, make_pair(p.first,p.second + 1), accum, p); //derecha
+            caminos(table, make_pair(p.first+1,p.second), accum, p); //abajo
         } else if (p.first == x - 1 && p.second == y - 1) {
             maximo.first = true;
             minimo.first = true;
@@ -97,147 +82,65 @@ void caminos(tablero& table, pos p, int accum, pos prevPos) {
             if (minimo.second > accum || minimo.second == 0) {
                 minimo.second = accum;
             }
-        } else if (prevPos.first == p.first + 1 || prevPos.first == p.first -1) {    // aca me fijo porque depende si la pos anterior es vertical o horizontal, puedo moverme en tales direcciones
-            guardar = table[p.first][p.second];
+        } else {
+            char guardar = table[p.first][p.second];
             table[p.first][p.second] = '#';
-            if (guardar == 'I') {
-                if (prevPos.first == p.first - 1) {
-                    pair<int, int> down;
-                    down.first = p.first + 1;
-                    down.second = p.second;
-                    caminos(table, down, accum, p);
+            pos up = make_pair(p.first - 1, p.second);
+            pos down = make_pair(p.first + 1, p.second);
+            pos right = make_pair(p.first, p.second + 1);
+            pos left = make_pair(p.first, p.second - 1);
 
-                } else {
-                    pair<int, int> up;
-                    up.first = p.first - 1;
-                    up.second = p.second;
-                    caminos(table, up, accum, p);
-
-                }
-
-
-            } else if (guardar == '+') {
-                pair<int, int> left;
-                left.first = p.first;
-                left.second = p.second - 1;
-                caminos(table, left, accum, p);
-
-
-                pair<int, int> right;
-                right.first = p.first;
-                right.second = p.second + 1;
-                caminos(table, right, accum, p);
-
-
-                if (prevPos.first == p.first - 1) {
-                    pair<int, int> down;
-                    down.first = p.first + 1;
-                    down.second = p.second;
-                    caminos(table, down, accum, p);
-
-                } else {
-                    pair<int, int> up;
-                    up.first = p.first - 1;
-                    up.second = p.second;
-                    caminos(table, up, accum, p);
-
-                }
-            } else if (guardar == 'L') {
-                pair<int, int> left;
-                left.first = p.first;
-                left.second = p.second - 1;
-                caminos(table, left, accum, p);
-
-
-                pair<int, int> right;
-                right.first = p.first;
-                right.second = p.second + 1;
-                caminos(table, right, accum, p);
-            }
-        } else if (prevPos.second == p.second + 1 || prevPos.second == p.second - 1) {
-            guardar = table[p.first][p.second];
-            table[p.first][p.second] = '#';
-            if (guardar == 'I') {
-                if (prevPos.second == p.second - 1) {
-                    pair<int, int> right;
-                    right.second = p.second + 1;
-                    right.first = p.first;
-                    caminos(table, right, accum, p);
-
-                } else {
-                    pair<int, int> left;
-                    left.second = p.second - 1;
-                    left.first = p.first;
+            if (prevPos.first == p.first + 1 || prevPos.first == p.first -1) {    //si la pos anterior es vertical o horizontal
+                if (guardar == 'I') {
+                    if (prevPos.first == p.first - 1)
+                        caminos(table, down, accum, p);
+                    else
+                        caminos(table, up, accum, p);
+                } else if (guardar == '+') {
                     caminos(table, left, accum, p);
-
-                }
-            } else if (guardar == '+') {
-                pair<int, int> down;
-                down.first = p.first + 1;
-                down.second = p.second;
-                caminos(table, down, accum, p);
-
-
-                pair<int, int> up;
-                up.first = p.first - 1;
-                up.second = p.second;
-                caminos(table, up, accum, p);
-
-
-                if (prevPos.second == p.second - 1) {
-                    pair<int, int> right;
-                    right.first = p.first;
-                    right.second = p.second + 1;
                     caminos(table, right, accum, p);
-
-                } else {
-                    pair<int, int> left;
-                    left.first = p.first;
-                    left.second = p.second - 1;
+                    if (prevPos.first == p.first - 1)
+                        caminos(table, down, accum, p);
+                    else
+                        caminos(table, up, accum, p);
+                } else if (guardar == 'L') {
                     caminos(table, left, accum, p);
-
+                    caminos(table, right, accum, p);
                 }
-
-            } else if (guardar == 'L') {
-                pair<int, int> down;
-                down.first = p.first + 1;
-                down.second = p.second;
-                caminos(table, down, accum, p);
-
-
-                pair<int, int> up;
-                up.first = p.first - 1;
-                up.second = p.second;
-                caminos(table, up, accum, p);
-
+            } else if (prevPos.second == p.second + 1 || prevPos.second == p.second - 1) {
+                if (guardar == 'I') {
+                    if (prevPos.second == p.second - 1)
+                        caminos(table, right, accum, p);
+                    else
+                        caminos(table, left, accum, p);
+                } else if (guardar == '+') {
+                    caminos(table, down, accum, p);
+                    caminos(table, up, accum, p);
+                    if (prevPos.second == p.second - 1)
+                        caminos(table, right, accum, p);
+                    else
+                        caminos(table, left, accum, p);
+                } else if (guardar == 'L') {
+                    caminos(table, down, accum, p);
+                    caminos(table, up, accum, p);
+                }
             }
+            table[p.first][p.second] = guardar;
         }
-        table[p.first][p.second] = guardar;
     }
-
-    accum--;
 }
-
-
-
-
-
 
 void respuesta(tablero& t){
-    pos p;
-    p.first = 0;
-    p.second = 0;
-
+    pos p = make_pair(0,0);
     caminos(t, p, -1, p);
 }
-
 
 int main(){
     int n; // Cantidad de casos
     cin >> n;
 
 
-    for (int i = 0; i < n; ++i) {
+    for (int c = 0; c < n; c++) {
         minimo = {false, 0};
         maximo = {false, 0};
         int x, y; // Cantidad de filas y columnas
@@ -254,14 +157,10 @@ int main(){
 
         respuesta(t);
 
-
-        if(!maximo.first){
+        if(!maximo.first)
             cout << "IMPOSIBLE" << endl;
-        }
-
-        else{
+        else
             cout << "POSIBLE" << " " << minimo.second << " " << maximo.second << endl;
-        }
     }
 
     return 0;
