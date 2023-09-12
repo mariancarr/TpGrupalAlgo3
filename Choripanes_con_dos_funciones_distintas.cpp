@@ -23,17 +23,20 @@ void costo(int k, int n){ // k es la cantidad que faltan poner, n es el indice d
                 costo(k - 1, i); //Hago la recursion para ir llenando los niveles mas altos
                 int sumaMedio = 0;
                 //Para todos los puestos que quedaron entre la proveeduria que estoy viendo de poner y la ultima que puse, calculo el costo
-                for (int j = n - 1; j > i; j--) {
-                    sumaMedio += min(abs(puestos[j] - puestos[i]), abs(puestos[n] - puestos[j]));
-                }
-                sumaMedio += tabla[k -1][i]; //Sumo el costo a lo que ya tenia guardado en la tabla para saber el costo real
-                if (sumaMedio <= minOpciones){
-                    minOpciones = sumaMedio; //Me quedo con el menor costo del nivel de abajo
-                    minPos = i;
+                if(tabla[k -1][i]!=inf){
+                    for (int j = n - 1; j > i; j--) {
+                        sumaMedio += min(abs(puestos[j] - puestos[i]), abs(puestos[n] - puestos[j]));
+                    }
+                    sumaMedio += tabla[k -1][i]; //Sumo el costo a lo que ya tenia guardado en la tabla para saber el costo real
+                    if (sumaMedio <= minOpciones){
+                        minOpciones = sumaMedio; //Me quedo con el menor costo del nivel de abajo
+                        minPos = i;
+                    }
                 }
             }
             tabla[k][n] = minOpciones; //Actualizo la tabla en la posicion inicial
             pos[k-1][n] = minPos;
+
         }
     }
 }
@@ -60,7 +63,7 @@ int main() {
         //Decidimos inicializarlo en inf-1 porque si no hay celdas que la recursion calcula pero que devuelven inf
         //Estas celdas se hubiesen calculado de manera proporcional a la cantidad de proveedurias, pero como cuando se
         //modifican, quedan con inf, la funcion reconoce cuales fueron modificadas y cuales no
-        pos = vector<vector<int>> (cantProv, (vector<int>(cantPuestos+1,-1)));
+        pos = vector<vector<int>> (cantProv, (vector<int>(cantPuestos+1,inf)));
         int x;
 
         for (int & puesto : puestos) {
