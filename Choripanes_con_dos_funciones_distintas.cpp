@@ -2,14 +2,11 @@
 #include <vector>
 #include <algorithm>
 
-
 using namespace std;
 int inf = 1e9;
 vector<int> puestos;
 vector<vector<int>> tabla,pos ;
 int cantPuestos, cantProv;
-
-
 
 void costo(int k, int n){ // k es la cantidad que faltan poner, n es el indice del ultimo puesto donde puse proveeduria
     if(tabla[k][n]==inf-1) {
@@ -43,24 +40,14 @@ void costo(int k, int n){ // k es la cantidad que faltan poner, n es el indice d
 
 vector<int> reconstruccion(int k, int n){
     vector<int> res(k,-1);
-    if(k==1){
-        if(n%2==0)
-            res[0]=puestos[n/2 -1];
-        else
-            res[0]=puestos[n/2];
-
-    }else{
-        int ult = pos[k-1][n];
-        res[k-1] = puestos[ult];
-        for (int i = k-2;i>-1;i--){
-            res[i] = puestos[pos[i][ult]];
-            ult = pos[i][ult];
-        }
+    int ult = pos[k-1][n];
+    res[k-1] = puestos[ult];
+    for (int i = k-2;i>-1;i--){
+        res[i] = puestos[pos[i][ult]];
+        ult = pos[i][ult];
     }
     return res;
-
 }
-
 
 int main() {
     int cantCasos;
@@ -73,7 +60,7 @@ int main() {
         //Decidimos inicializarlo en inf-1 porque si no hay celdas que la recursion calcula pero que devuelven inf
         //Estas celdas se hubiesen calculado de manera proporcional a la cantidad de proveedurias, pero como cuando se
         //modifican, quedan con inf, la funcion reconoce cuales fueron modificadas y cuales no
-        pos = vector<vector<int>> (cantProv, (vector<int>(cantPuestos+1,inf)));
+        pos = vector<vector<int>> (cantProv, (vector<int>(cantPuestos+1,-1)));
         int x;
 
         for (int & puesto : puestos) {
