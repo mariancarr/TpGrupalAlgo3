@@ -6,7 +6,7 @@ using namespace std;
 int inf = 1e9;
 vector<int> puestos;
 vector<vector<int>> tabla,pos ;
-int cantPuestos, cantProv;
+
 
 void costo(int k, int n){ // k es la cantidad que faltan poner, n es el indice del ultimo puesto donde puse proveeduria
     if(tabla[k][n]==inf-1) {
@@ -17,7 +17,7 @@ void costo(int k, int n){ // k es la cantidad que faltan poner, n es el indice d
             }
             tabla[k][n] = suma;
         } else {
-            int minPos = cantPuestos + 1;
+            int minPos = inf;
             int minOpciones = inf; //Guardo la menor de las opciones posibles para esa casilla
             for (int i = n - 1; i >= 0; i--) { //Para cada puesto menor a n voy a buscar el menor costo
                 costo(k - 1, i); //Hago la recursion para ir llenando los niveles mas altos
@@ -50,7 +50,7 @@ vector<int> reconstruccion(int k, int n){
 }
 
 int main() {
-    int cantCasos;
+    int cantCasos, cantPuestos, cantProv;
     cin >> cantCasos;
 
     for(int j = 0; j < cantCasos; j++){
