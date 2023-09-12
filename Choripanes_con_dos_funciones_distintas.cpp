@@ -70,9 +70,10 @@ int main() {
         costo(cantProv, cantPuestos);
         vector<int>res =reconstruccion(cantProv, cantPuestos);
         cout << tabla[cantProv][cantPuestos] << endl;
-        for(int r:res){
-            cout << r << " ";
+        for(int i =0;i<cantProv-1;i++){
+            cout << res[i] << " ";
         }
+        cout<<res[cantProv-1]<<endl;
     }
     return 0;
 }
