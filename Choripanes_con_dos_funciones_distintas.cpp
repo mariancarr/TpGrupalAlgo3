@@ -4,11 +4,11 @@
 
 using namespace std;
 int inf = 1e9;
-vector<int> puestos;
+
 vector<vector<int>> tabla,pos ;
 
 
-void costo(int k, int n){ // k es la cantidad que faltan poner, n es el indice del ultimo puesto donde puse proveeduria
+void costo(vector<int> puestos, int k, int n){ // k es la cantidad que faltan poner, n es el indice del ultimo puesto donde puse proveeduria
     if(tabla[k][n]==inf-1) {
         if (k == 0) { //Si no puedo poner mas proveedurias calculo la suma de los elementos para atras y lo guardo en la tabla
             int suma = 0;
@@ -20,7 +20,7 @@ void costo(int k, int n){ // k es la cantidad que faltan poner, n es el indice d
             int minPos = inf;
             int minOpciones = inf; //Guardo la menor de las opciones posibles para esa casilla
             for (int i = n - 1; i >= 0; i--) { //Para cada puesto menor a n voy a buscar el menor costo
-                costo(k - 1, i); //Hago la recursion para ir llenando los niveles mas altos
+                costo(puestos, k - 1, i); //Hago la recursion para ir llenando los niveles mas altos
                 int sumaMedio = 0;
                 //Para todos los puestos que quedaron entre la proveeduria que estoy viendo de poner y la ultima que puse, calculo el costo
                 if(tabla[k -1][i]!=inf){
@@ -41,7 +41,7 @@ void costo(int k, int n){ // k es la cantidad que faltan poner, n es el indice d
     }
 }
 
-vector<int> reconstruccion(int k, int n){
+vector<int> reconstruccion(vector<int> puestos,int k, int n){
     vector<int> res(k,-1);
     int ult = pos[k-1][n];
     res[k-1] = puestos[ult];
@@ -53,6 +53,7 @@ vector<int> reconstruccion(int k, int n){
 }
 
 int main() {
+    vector<int> puestos;
     int cantCasos, cantPuestos, cantProv;
     cin >> cantCasos;
 
@@ -70,8 +71,8 @@ int main() {
             cin >> x;
             puesto = x;
         }
-        costo(cantProv, cantPuestos);
-        vector<int>res =reconstruccion(cantProv, cantPuestos);
+        costo(puestos, cantProv, cantPuestos);
+        vector<int>res =reconstruccion(puestos, cantProv, cantPuestos);
         cout << tabla[cantProv][cantPuestos] << endl;
         for(int i =0;i<cantProv-1;i++){
             cout << res[i] << " ";
@@ -80,3 +81,5 @@ int main() {
     }
     return 0;
 }
+
+
