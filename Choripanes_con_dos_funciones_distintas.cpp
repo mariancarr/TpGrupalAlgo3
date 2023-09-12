@@ -1,14 +1,15 @@
 #include <iostream>
 #include <vector>
 #include <algorithm>
-#include <set>
+
 
 using namespace std;
 int inf = 1e9;
 vector<int> puestos;
-vector<vector<int>> tabla;
+vector<vector<int>> tabla,pos ;
 int cantPuestos, cantProv;
-vector<int> res;
+
+
 
 void costo(int k, int n){ // k es la cantidad que faltan poner, n es el indice del ultimo puesto donde puse proveeduria
     if(tabla[k][n]==inf-1) {
@@ -19,7 +20,7 @@ void costo(int k, int n){ // k es la cantidad que faltan poner, n es el indice d
             }
             tabla[k][n] = suma;
         } else {
-            int mejorPuesto = inf;
+            int minPos = cantPuestos + 1;
             int minOpciones = inf; //Guardo la menor de las opciones posibles para esa casilla
             for (int i = n - 1; i >= 0; i--) { //Para cada puesto menor a n voy a buscar el menor costo
                 costo(k - 1, i); //Hago la recursion para ir llenando los niveles mas altos
@@ -28,19 +29,36 @@ void costo(int k, int n){ // k es la cantidad que faltan poner, n es el indice d
                 for (int j = n - 1; j > i; j--) {
                     sumaMedio += min(abs(puestos[j] - puestos[i]), abs(puestos[n] - puestos[j]));
                 }
-                sumaMedio += tabla[k - 1][i]; //Sumo el costo a lo que ya tenia guardado en la tabla para saber el costo real
-                if(sumaMedio<=minOpciones){ //Esto deberia construir la solucion pero no funciona bien
-                    mejorPuesto = min(mejorPuesto, puestos[i]);
+                sumaMedio += tabla[k -1][i]; //Sumo el costo a lo que ya tenia guardado en la tabla para saber el costo real
+                if (sumaMedio <= minOpciones){
+                    minOpciones = sumaMedio; //Me quedo con el menor costo del nivel de abajo
+                    minPos = i;
                 }
-                minOpciones = min(sumaMedio, minOpciones); //Me quedo con el menor costo del nivel de abajo
             }
             tabla[k][n] = minOpciones; //Actualizo la tabla en la posicion inicial
+            pos[k-1][n] = minPos;
         }
     }
 }
 
-void reconstruccion(int k, int n){
-    //No se como hacerlo :((
+vector<int> reconstruccion(int k, int n){
+    vector<int> res(k,-1);
+    if(k==1){
+        if(n%2==0)
+            res[0]=puestos[n/2 -1];
+        else
+            res[0]=puestos[n/2];
+
+    }else{
+        int ult = pos[k-1][n];
+        res[k-1] = puestos[ult];
+        for (int i = k-2;i>-1;i--){
+            res[i] = puestos[pos[i][ult]];
+            ult = pos[i][ult];
+        }
+    }
+    return res;
+
 }
 
 
@@ -55,15 +73,15 @@ int main() {
         //Decidimos inicializarlo en inf-1 porque si no hay celdas que la recursion calcula pero que devuelven inf
         //Estas celdas se hubiesen calculado de manera proporcional a la cantidad de proveedurias, pero como cuando se
         //modifican, quedan con inf, la funcion reconoce cuales fueron modificadas y cuales no
+        pos = vector<vector<int>> (cantProv, (vector<int>(cantPuestos+1,inf)));
         int x;
-        res = vector<int>(cantProv,0);
 
         for (int & puesto : puestos) {
             cin >> x;
             puesto = x;
         }
         costo(cantProv, cantPuestos);
-        reconstruccion(cantProv, cantPuestos);
+        vector<int>res =reconstruccion(cantProv, cantPuestos);
         cout << tabla[cantProv][cantPuestos] << endl;
         for(int r:res){
             cout << r << " ";
