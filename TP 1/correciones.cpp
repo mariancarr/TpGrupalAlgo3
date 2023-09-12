@@ -9,7 +9,7 @@ bool criterio(vector<double> &x , vector<double>& y) {
     return x[2] < y[2];
 }
 
-int solucion(vector<vector<double>> a){
+int correciones(vector<vector<double>> a){
     if(a.size() == 0){
         return 0;
     }
@@ -49,7 +49,7 @@ int main() {
             entradas[i][2] = coeficiente;
         }
 
-        int res = solucion(entradas);
+        int res = correciones(entradas);
         cout << res << endl;
     }
 
