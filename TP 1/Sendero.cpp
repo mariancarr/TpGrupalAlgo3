@@ -130,12 +130,10 @@ void caminos(tablero& table, pos p, int accum, pos prevPos) {
     }
 }
 
-void respuesta(tablero& t){
-    pos p = make_pair(0,0);
-    caminos(t, p, -1, p);
-}
+
 
 int main(){
+    pos p = make_pair(0,0);
     int n; // Cantidad de casos
     cin >> n;
 
@@ -155,7 +153,7 @@ int main(){
             }
         }
 
-        respuesta(t);
+        caminos(t, p, -1, p);
 
         if(!maximo.first)
             cout << "IMPOSIBLE" << endl;
