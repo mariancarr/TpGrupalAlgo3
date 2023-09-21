@@ -3,7 +3,6 @@
 #include <set>
 using namespace std;
 
-
 set<pair<int, int>> solucion(vector<set<int>>& listaAdy){
     set<pair<int, int>> res;
     for(int i = 0; i<listaAdy.size();i++){
@@ -16,9 +15,6 @@ set<pair<int, int>> solucion(vector<set<int>>& listaAdy){
     }
     return res;
 }
-
-
-
 
 int main(){
     int n; // Cantidad de casos
