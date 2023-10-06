@@ -68,7 +68,7 @@ void solucion(double p, double t){
     }
     kruskal(pesos, nodos);
 
-    if(abs(res)<1e-2)  {
+    if(abs(res)<1)  {
         resolucion = {D, R};
 
 
