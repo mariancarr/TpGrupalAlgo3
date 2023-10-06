@@ -2,6 +2,10 @@
 
 using namespace std;
 long nodos = 0;
+double res = 0;
+pair<long, long> resolucion;
+long R = 0;
+long D = 0;
 vector<vector<pair<long, long>>> matriz;
 
 //Todo el código de Kruskal fue sacado de la clase que dio Julián
@@ -32,8 +36,10 @@ struct DSU {
     //INV: si padre[v] != v entonces tamano[padre[v]] >= 2*tamano[v]
 };
 
-void kruskal(vector<tuple<long,long,long>>& E, long n){
-    long long res = 0;
+void kruskal(vector<tuple<double,long,long>>& E, long n){
+    res = 0;
+    D = 0;
+    R = 0;
     sort(E.begin(),E.end());
     DSU dsu(n);
 
@@ -42,37 +48,39 @@ void kruskal(vector<tuple<long,long,long>>& E, long n){
         //u y v estan en distlonga cc?
         if(dsu.find(u) != dsu.find(v)){
             dsu.unite(u,v);
+            D += matriz[u+1][v+1].first;
+            R += matriz[u+1][v+1].second;
             res += w;
             aristas++;
         }
         if(aristas == n-1) break;
     }
 
-    //if(aristas == n-1) cout<<res<<'\n';
-    //else cout<<"IMPOSSIBLE\n";
+
+
 }
 
-pair<long, long> solucion(long c, vector<vector<long>>& aristas){
-    vector<tuple<long, long, long>> pesos;
+void solucion(double p, double t, vector<vector<long>>& aristas){
+    vector<tuple<double, long, long>> pesos;
+    double c=(t+p)/2;
     for(int i = 0; i<aristas.size();i++){
-        pesos.push_back({c*aristas[i][3]-aristas[i][2], aristas[i][0], aristas[i][1]});
+        pesos.push_back({c*aristas[i][3]-aristas[i][2], aristas[i][0]-1, aristas[i][1]-1});
     }
     kruskal(pesos, nodos);
-    long suma = 0;
-    for (int i = 0; i < pesos.size(); i++) {
-        suma += get<0>(pesos[i]);
-    }
-    if(suma == 0){
-        long D=0 ,R =0;
-        for (int i = 0; i < pesos.size(); i++) {
-            D += matriz[get<1>(pesos[i])][get<2>(pesos[i])].first;
-            R += matriz[get<1>(pesos[i])][get<2>(pesos[i])].second;
-        }
-        return make_pair(D,R);
-    }else if(0<suma){
-        solucion(c/2,aristas);
+
+    if(abs(res)<1e-2)  {
+        resolucion = {D, R};
+
+
+    }else if(0<res){
+
+            solucion(p, c,aristas);
+
+
     }else{
-        solucion(2*c-c/2,aristas);
+            solucion(c,t,aristas);
+
+
     }
 
 }
@@ -88,14 +96,15 @@ int main(){
         matriz = vector<vector<pair<long, long>>>(nodos+1, vector<pair<long, long>>(nodos+1));
         vector<vector<long>> aristas (m, vector<long>(4, 0));
         for(int i = 0; i<m; i++){
+
             for(int j = 0; j<4;j++){
                 cin >> aristas[i][j];
             }
             matriz[aristas[i][0]][aristas[i][1]]=make_pair(aristas[i][2],aristas[i][3]);
 
         }
-        pair<long, long> respuesta = solucion(5e9, aristas);
-        cout << respuesta.first << ' ' << respuesta.second << endl;
+        solucion(1,1e10, aristas);
+        cout << resolucion.first << ' ' << resolucion.second << endl;
     }
     return 0;
 }
