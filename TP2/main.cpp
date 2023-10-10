@@ -103,7 +103,7 @@ int main(){
             //matriz[aristas[i][0]][aristas[i][1]]=make_pair(aristas[i][2],aristas[i][3]);
 
         }
-        solucion(1,1e10);
+        solucion(0,1e9); //con otros pisos tipo 1e-2 tmb funciona
         cout << resolucion.first << ' ' << resolucion.second << endl;
     }
     return 0;
