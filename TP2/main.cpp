@@ -60,7 +60,8 @@ void kruskal(vector<tuple<double,long,long,long>>& E, long n){
 
 }
 
-void solucion(double p, double t){
+void solucion(double p, double t, int ciclos){
+	ciclos++;
     vector<tuple<double, long, long,long>> pesos;
     double c=(t+p)/2;
     for(int i = 0; i<aristas.size();i++){
@@ -68,17 +69,17 @@ void solucion(double p, double t){
     }
     kruskal(pesos, nodos);
 
-    if(abs(res)<1)  {
+    if(abs(res)<1e-2 || ciclos == 45)  {
         resolucion = {D, R};
 
 
     }else if(0<res){
 
-            solucion(p, c);
+            solucion(p, c, ciclos);
 
 
     }else{
-            solucion(c,t);
+            solucion(c,t, ciclos);
 
 
     }
@@ -103,7 +104,7 @@ int main(){
             //matriz[aristas[i][0]][aristas[i][1]]=make_pair(aristas[i][2],aristas[i][3]);
 
         }
-        solucion(1e-5,1e9); //con piso 0 tmb funciona
+        solucion(1e-8,1e9,0);
         cout << resolucion.first << ' ' << resolucion.second << endl;
     }
     return 0;
