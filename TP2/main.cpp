@@ -103,24 +103,10 @@ int main(){
             //matriz[aristas[i][0]][aristas[i][1]]=make_pair(aristas[i][2],aristas[i][3]);
 
         }
-        solucion(0,1e9); //con otros pisos tipo 1e-2 tmb funciona
+        solucion(1e-5,1e9); //con piso 0 tmb funciona
         cout << resolucion.first << ' ' << resolucion.second << endl;
     }
     return 0;
 }
 
-/*
-long main() {
-    long n, m;
-    cin >> n >> m;
-    vector<tuple<long, long, long>> E(m); //(costo,u,v)
-    for (long i = 0; i < m; i++) {
-        long u, v, w;
-        cin >> u >> v >> w;
-        u--, v--;
-        E[i] = {w, u, v};
-    }
 
-    kruskal(E, n);
-}
-*/
