@@ -114,7 +114,7 @@ int main(){
             //matriz[aristas[i][0]][aristas[i][1]]=make_pair(aristas[i][2],aristas[i][3]);
 
         }
-         solucion(1,1e10, aristas, 0, nodos);
+         solucion(0,1e9, aristas, 0, nodos); //con 1e-2 y otros parecidos como piso tmb funciona
         cout << resolucion.first << ' ' << resolucion.second << endl;
     }
     return 0;
