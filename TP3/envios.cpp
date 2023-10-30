@@ -47,13 +47,6 @@ int maxflow(int s, int t) {
             int prev = parent[cur];
             capacity[prev][cur] -= new_flow;
             capacity[cur][prev] += new_flow;
-            if(prev == t ){
-                mini = min(mini, capacity[prev][cur]);
-            }
-
-            if(cur == t ){
-                mini = min(mini, capacity[cur][prev]);
-            }
 
             mFlow[prev][cur] += new_flow;
             mFlow[cur][prev] -= new_flow;
