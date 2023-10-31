@@ -1,14 +1,13 @@
 #include <queue>
-#include <stdlib.h>
 #include <iostream>
 #include<vector>
 #include <algorithm>
 using namespace std;
-#define INF (unsigned)!((int)0)
+int INF = 1000000;
 vector<vector<int>> mFlow;
 vector<vector<int>> capacity;
 vector<vector<int>> adj;
-int mini = INF;
+
 
 int bfs(int s, int t, vector<int>& parent) {
     fill(parent.begin(), parent.end(), -1);
@@ -48,6 +47,7 @@ int maxflow(int s, int t) {
             capacity[prev][cur] -= new_flow;
             capacity[cur][prev] += new_flow;
 
+
             mFlow[prev][cur] += new_flow;
             mFlow[cur][prev] -= new_flow;
             cur = prev;
@@ -62,13 +62,14 @@ int main(){
     cin >> n;
 
     for (int c = 0; c < n; c++) {
+        int res;
         int esquinas, calles, companeros;
         cin >> esquinas >> calles >> companeros;
 
         //lista adyacencia
         capacity = vector<vector<int>>(esquinas + 1, vector<int>(esquinas+1,-1));
         adj = vector<vector<int>>(esquinas + 1,vector<int>());
-        mFlow = vector<vector<int>>(esquinas + 1,vector<int>(esquinas, 0));
+        mFlow = vector<vector<int>>(esquinas + 1,vector<int>(esquinas + 1, 0));
         int s, d, cant;
         for(int i = 0; i < calles; i++){
             cin >> s >> d >> cant;
@@ -79,28 +80,54 @@ int main(){
         }
 
         int maxi = maxflow(1, esquinas);
-        int res;
-        int mini = -10000;
-        for(int k = 0; k < esquinas; k++){
-            if(mFlow[esquinas][k] != 0){
-                if(mFlow[esquinas][k] > mini) {
-                    mini = mFlow[esquinas][k];
-                }
-            }
-        }
-        mini = abs(mini);
-        for(int j = mini; j > 0;j--){
-            res = j * companeros;
-            if(res <= maxi){
-                break;
-            }
-            else{
-                res = 0;
-            }
+        if(companeros > maxi){
+            res = 0;
         }
 
+        else{
+            int mini = maxi / companeros;
+            int l= 0, t = mini;
+            int compAux = companeros;
+            bool solucion = false;
+            while(!solucion){
+                int mid;
+                if((l+t) % 2 == 0){
+                    mid = (l + t) / 2;
+                }
+
+                else{
+                    mid = ((l + t) / 2) + 1;
+                }
+
+                for(int k = 0; k < esquinas; k++){
+                    int flow = mFlow[esquinas][k] / -1;
+                    if(flow >= mid){
+                        int cantCompCalle = flow / mid;
+                        compAux -= cantCompCalle;
+
+                        if(compAux < 0){
+                            l = mid;
+                            break;
+                        }
+                    }
+                }
+
+                if(compAux > 0){
+                    t = mid;
+                }
+                else if(compAux == 0){
+                    mini = mid;
+                    solucion = true;
+                }
+                compAux = companeros;
+            }
+
+            res = mini * companeros;
+        }
 
         cout << res;
     }
     return 0;
 }
+
+
