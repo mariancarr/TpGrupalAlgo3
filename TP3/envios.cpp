@@ -87,7 +87,7 @@ int main(){
         else{
             int mini = maxi / companeros;
             int l= 0, t = mini;
-            int compAux = companeros;
+            int aux = 0;
             bool solucion = false;
             while(!solucion){
                 int mid;
@@ -98,28 +98,25 @@ int main(){
                 else{
                     mid = ((l + t) / 2) + 1;
                 }
-
-                for(int k = 0; k < esquinas; k++){
-                    int flow = mFlow[esquinas][k] / -1;
-                    if(flow >= mid){
-                        int cantCompCalle = flow / mid;
-                        compAux -= cantCompCalle;
-
-                        if(compAux < 0){
-                            l = mid;
-                            break;
-                        }
-                    }
+                int flow;
+                for(int k = 0; k < esquinas; k++) {
+                    flow = mFlow[esquinas][k] / -1;
+                    flow = flow / mid;
+                    aux = aux + flow;
                 }
 
-                if(compAux > 0){
+                if(aux > companeros){
+                    l = mid;
+                }
+
+                else if(aux < companeros){
                     t = mid;
                 }
-                else if(compAux == 0){
+                else if(aux == companeros){
                     mini = mid;
                     solucion = true;
                 }
-                compAux = companeros;
+                aux = 0;
             }
 
             res = mini * companeros;
@@ -129,5 +126,6 @@ int main(){
     }
     return 0;
 }
+
 
 
