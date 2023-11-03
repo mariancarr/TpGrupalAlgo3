@@ -1,0 +1,106 @@
+#include <queue>
+#include <iostream>
+#include<vector>
+#include <algorithm>
+using namespace std;
+int inf = 1e7;
+vector<vector<int>> capacity;
+vector<vector<int>> OGcap;
+vector<vector<int>> adj;
+
+//codigo de max flow sacado de https://cp-algorithms.com/graph/edmonds_karp.html (link que esta en el campus)
+int bfs(int s, int t, vector<int>& parent) {
+    fill(parent.begin(), parent.end(), -1);
+    parent[s] = -2;
+    queue<pair<int, int>> q;
+    q.push({s, inf});
+
+    while (!q.empty()) {
+        int cur = q.front().first;
+        int flow = q.front().second;
+        q.pop();
+
+        for (int next : adj[cur]) {
+            if (parent[next] == -1 && capacity[cur][next]) {
+                parent[next] = cur;
+                int new_flow = min(flow, capacity[cur][next]);
+                if (next == t)
+                    return new_flow;
+                q.push({next, new_flow});
+            }
+        }
+    }
+
+    return 0;
+}
+
+int maxflow(int s, int t) {
+    int flow = 0;
+    vector<int> parent(t+1);
+    int new_flow;
+
+    while ((new_flow = bfs(s, t, parent))) {
+        flow += new_flow;
+        int cur = t;
+        while (cur != s) {
+            int prev = parent[cur];
+            capacity[prev][cur] -= new_flow;
+            capacity[cur][prev] += new_flow;
+            cur = prev;
+        }
+    }
+
+    return flow;
+}
+
+int envios(int piso, int techo,int const compas,int esquinas){
+    int mid = (piso + techo)/2; //cantidad de herramientas que carga 1 persona
+
+
+    capacity = vector<vector<int>>(esquinas + 1, vector<int>(esquinas+1,0));
+    for (int i = 0; i < adj.size(); i++) {
+        for (int j = 0; j < adj[i].size(); j++) {
+            capacity[i][adj[i][j]] = OGcap[i][adj[i][j]]/mid;
+        }
+    }
+    int max = maxflow(1, esquinas);
+    if(compas == max){
+        return mid*compas;
+    }else if(compas>max){
+        envios(piso,mid,compas,esquinas);
+    }else{
+        envios(mid,techo,compas,esquinas);
+    }
+}
+
+int main(){
+    int n; // Cantidad de casos
+    cin >> n;
+
+    for (int c = 0; c < n; c++) {
+        int  esquinas, calles, compas;
+        cin >>esquinas>> calles >> compas;
+
+        //lista adyacencia
+        OGcap = vector<vector<int>>(esquinas + 1, vector<int>(esquinas+1,0));
+        adj = vector<vector<int>>(esquinas + 1,vector<int>());
+        int s, d, cant;
+        for(int i = 0; i < calles; i++){
+            cin >> s >> d >> cant;
+            OGcap[s][d] = cant;
+            adj[s].push_back(d);
+        }
+        capacity = vector<vector<int>>(esquinas + 1, vector<int>(esquinas+1,0));
+        capacity=OGcap;
+
+        int max=maxflow(1, esquinas);
+        int res = 0;
+        if(max==compas)
+            res=max;
+        else if (max>compas)
+            res = envios(2,max/compas,compas,esquinas);
+
+        cout << res << endl;
+    }
+    return 0;
+}
