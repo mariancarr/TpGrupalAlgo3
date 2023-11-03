@@ -2,6 +2,7 @@
 #include <iostream>
 #include <vector>
 #include <algorithm>
+#include <map>
 using namespace std;
 int inf = 1e9;
 vector<vector<int>> capacity;
@@ -97,38 +98,79 @@ int main(){
                 }
             }
         }
-        adj = vector<vector<int>>(tablero.size()*2+2);
-        m = adj.size();
+        int cantSeccionesFil = 0;
+        int cantSeccionesCol = 0;
+        for(int i = 0; i<tam;i++){
+            cantSeccionesFil += contarPosiblesFila(i, tablero);
+            cantSeccionesCol += contarPosiblesCol(i, tablero);
+        }
+        int cantSecciones = cantSeccionesCol + cantSeccionesFil;
+        adj = vector<vector<int>>(cantSecciones+2);
+        m = cantSecciones+2;
         //Un nodo por cada fila, uno por cada columna, fuente y sumidero
         //Nodo 0 = fuente
         //Nodos 1 a tablero.size() = filas
         //Nodos tablero.size()+1 a tablero.size()*2 = columnas
         //Nodo tablero.size()*2+1 = sumidero
-        capacity = vector<vector<int>>(tablero.size()*2+2, vector<int>(tablero.size()*2+2, -1));
-        for(int i = 1;i<=tablero.size();i++){
-            capacity[0][i] = contarPosiblesFila(i-1, tablero);
-            capacity[i][0] = capacity[0][i];
-            adj[0].push_back(i);
-            adj[i].push_back(0);
-            capacity[adj.size()-1][i+tablero.size()] = contarPosiblesCol(i-1, tablero);
-            capacity[i+tablero.size()][adj.size()-1] = capacity[adj.size()-1][i+tablero.size()];
-            adj[adj.size()-1].push_back(i+tablero.size());
-            adj[i+tablero.size()].push_back(adj.size()-1);
-            for(int j = 1;j<=tablero.size();j++){
-                if(!tablero[i-1][j-1]){
-                    adj[i].push_back(j+tablero.size());
-                    adj[j+tablero.size()].push_back(i);
-                    capacity[i][j+tablero.size()] = inf;
-                    capacity[j+tablero.size()][i] = inf;
+        capacity = vector<vector<int>>(cantSecciones+2, vector<int>(cantSecciones+2, -inf));
+        vector<vector<pair<int, int>>> secciones(tam,(vector<pair<int, int>>(tam, {-1, -1})));
+        //El valor que guarda la matriz es {seccion fila, seccion columna}
+        int countFil = 0;
+        bool elAnteriorEstaRoto = true;
+        for(int i = 0;i<secciones.size();i++) {
+            for(int j = 0;j<secciones.size();j++){
+                if(elAnteriorEstaRoto && !tablero[i][j]){
+                    countFil++;
+                    secciones[i][j].first = countFil;
+                    elAnteriorEstaRoto = false;
+                } else if(!elAnteriorEstaRoto && !tablero[i][j] ){
+                    secciones[i][j].first = countFil;
+                } else if(!elAnteriorEstaRoto && tablero[i][j]){
+                    elAnteriorEstaRoto = true;
+                }
+            }
+            elAnteriorEstaRoto = true;
+        }
+        int countCol = cantSeccionesFil;
+        elAnteriorEstaRoto = true;
+        for(int j = 0;j<secciones.size();j++){
+            for(int i = 0;i<secciones.size();i++) {
+                if(elAnteriorEstaRoto && !tablero[i][j]){
+                    countCol++;
+                    secciones[i][j].second = countCol;
+                    elAnteriorEstaRoto = false;
+                } else if(!elAnteriorEstaRoto && !tablero[i][j] ){
+                    secciones[i][j].second = countCol;
+                } else if(!elAnteriorEstaRoto && tablero[i][j]){
+                    elAnteriorEstaRoto = true;
+                }
+            }
+            elAnteriorEstaRoto = true;
+        }
+        for(int i = 0;i<tam;i++){
+            for(int j = 0;j<tam;j++){
+                if(!tablero[i][j]){
+                    adj[secciones[i][j].first].push_back(secciones[i][j].second);
+                    capacity[secciones[i][j].first][secciones[i][j].second] = 1;
+                    adj[secciones[i][j].second].push_back(secciones[i][j].first);
+                    capacity[secciones[i][j].second][secciones[i][j].first] = 0;
                 }
             }
         }
-        for(int i = 0; i<adj.size();i++){
-            capacity[i][i] = 0;
+        for(int i = 1;i<=cantSeccionesFil;i++){
+            adj[0].push_back(i);
+            capacity[0][i] = 1;
+            adj[i].push_back(0);
+            capacity[i][0] = 0;
+        }
+        for(int i = cantSeccionesFil+1;i<=cantSecciones;i++){
+            adj[i].push_back(cantSecciones+1);
+            capacity[i][cantSecciones+1] = 1;
+            adj[cantSecciones+1].push_back(i);
+            capacity[cantSecciones+1][i] = 0;
         }
 
-        int res = maxflow(0, tablero.size()*2+1);
-        cout << res << endl;
+        cout << maxflow(0, adj.size()-1) << endl;
     }
     return 0;
 }
