@@ -1,3 +1,12 @@
+/* caso que lo rompe
+ 4 4 3
+ 1 2 15
+ 2 3 4
+ 3 4 7
+ 2 4 8
+ 
+ da 9 y deberia dar 14 */
+ 
 #include <queue>
 #include <iostream>
 #include<vector>
