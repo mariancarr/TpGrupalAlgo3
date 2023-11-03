@@ -98,7 +98,7 @@ int main(){
         if(max-(max%compas) ==compas)
             res=compas;
         else if (max>compas)
-            res = envios(0,max/compas,compas,esquinas);
+            res = envios(2,max/compas,compas,esquinas);
 
         cout << res << endl;
     }
