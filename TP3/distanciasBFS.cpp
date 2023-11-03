@@ -3,7 +3,6 @@
 #include<queue>
 using namespace std;
 typedef vector<vector<int>> matriz;
-const int inf = 1e7;
 matriz res;
 bool valido;
 
@@ -14,7 +13,7 @@ void bfs(matriz& m, int nodo){
     vector<bool> visitados(m.size(), false);
     visitados[nodo] = true;
     queue<pair<int,int>> q;
-    for(int i = nodo + 1; i < m.size(); i++){
+    for(int i = 0; i < m.size(); i++){
         int n = m[nodo][i];
         if(n == 1){
             pair<int, int> p = make_pair(i, 1);
@@ -29,7 +28,7 @@ void bfs(matriz& m, int nodo){
         int nod = nodoAux.first;
         int dist = nodoAux.second;
         q.pop();
-        for(int j = nod + 1; j < m.size(); j++){
+        for(int j = 0; j < m.size(); j++){
             int temp = m[nod][j];
             if(!visitados[j]){
                 if(temp == 1){
@@ -74,13 +73,15 @@ void comparacion(matriz& m){
                         return;
                     }
 
-                    else if( m[i][j] < m[i][k] + m[k][j]){
+                    else if(m[i][j] < m[i][k] + m[k][j]){
                         res[i][j] = 1;
+                        res[j][i] = 1;
                     }
 
                         // si la celda m[i][j] es igual a la suma de las otras quiere decir que es un celda innecesaria
                     else if(m[i][j] == m[i][k] + m[k][j]){
                         res[i][j] = 0;
+                        res[j][i] = 0;
                     }
 
                 }
@@ -100,7 +101,7 @@ int main(){
         valido = true;
         int x ;
         cin >> x;
-        matriz valores(x,vector<int>(x,inf));
+        matriz valores(x,vector<int>(x,-1));
 
         // Leer el tablero
         for (int i = 0; i < x; ++i) {
