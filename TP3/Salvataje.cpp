@@ -3,14 +3,16 @@
 #include <set>
 #include <algorithm>
 using namespace std;
-int inf = 1e8;
+int inf = 1e9;
 
-pair<int, int> min(vector<int>& v, vector<bool>& s){
-    pair<int, int> res = {1e9, 1e9};
+int min(vector<int>& v, vector<bool>& s){
+    int res = inf+1;
+    int minimo = inf+1;
     for(int i = 0;i<v.size();i++){
         if(!s[i]) {
-            if (v[i] < res.second) {
-                res = {i, v[i]};
+            if (v[i] < minimo) {
+                res = i;
+                minimo = v[i];
             }
         }
     }
@@ -30,14 +32,12 @@ int dijkstra(vector<set<pair<int, int>>>& listaAdy, int nodoRaiz){
     }
 
     while(analizados.size()<listaAdy.size()){
-        pair<int, int> nodo = min(distancias, analizadosBool);
-        analizados.insert(nodo.first);
-        analizadosBool[nodo.first] = true;
-        for(pair<int, int> ady : listaAdy[nodo.first]){
+        int nodo = min(distancias, analizadosBool);
+        analizados.insert(nodo);
+        analizadosBool[nodo] = true;
+        for(pair<int, int> ady : listaAdy[nodo]){
             if(!analizadosBool[ady.first]){
-                if(distancias[ady.first]>distancias[nodo.first] + ady.second){
-                    distancias[ady.first] = distancias[nodo.first] + ady.second;
-                }
+                    distancias[ady.first] = min(distancias[ady.first],distancias[nodo] + ady.second);
             }
         }
     }
