@@ -95,10 +95,10 @@ int main(){
 
         int max=maxflow(1, esquinas);
         int res = 0;
-        if(max==compas)
-            res=max;
+        if(max-(max%compas) ==compas)
+            res=compas;
         else if (max>compas)
-            res = envios(2,max/compas,compas,esquinas);
+            res = envios(0,max/compas,compas,esquinas);
 
         cout << res << endl;
     }
