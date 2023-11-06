@@ -1,38 +1,3 @@
-/*
-5
-
-4 4 3
-1 2 15
-2 3 4
-3 4 7
-2 4 8
-
-3 3 3
-1 3 12
-1 2 12
-2 3 12
-
-3 3 3
-1 3 3
-1 2 4
-2 3 5
-
-4 4 2
-1 2 15
-2 4 7
-2 3 4
-3 4 7
-
-4 4 5
-1 2 2
-1 3 7
-2 4 5
-3 4 2
-
-
- 12,18,6,8,0
-  */
-
 #include <queue>
 #include <iostream>
 #include<vector>
@@ -99,25 +64,20 @@ int divCapacidades(int mid,int esquinas){
 }
 
 void envios(int piso, int techo,int const compas,int esquinas){
-    int mid = (piso + techo)/2; //cantidad de herramientas que carga 1 persona
-    if (mid==0){
-        res=0;
+    if (techo-piso <= 1){
+        while(compas == divCapacidades(piso+1 ,esquinas)){
+            piso++;
+        }
+        res=piso*compas;
     }else{
+        int mid = (piso + techo)/2; //cantidad de herramientas que carga 1 persona
         int max = divCapacidades(mid,esquinas);
-        if(compas == max-(max%compas)){
-            while(compas == max-(max%compas)){
-                mid++;
-                max = divCapacidades(mid ,esquinas);
-            }
-            mid--;
-            res = mid*compas;
-        }else if(compas>max){
+        if(compas>max){
             envios(piso,mid,compas,esquinas);
         }else{
             envios(mid,techo,compas,esquinas);
         }
     }
-    return;
 }
 
 int main(){
@@ -142,11 +102,7 @@ int main(){
 
         int max=maxflow(1, esquinas);
         res = 0;
-        if(max-(max%compas) ==compas)
-            res=compas;
-        else if (max>compas)
-            envios(2,max/compas,compas,esquinas);
-
+        envios(0,max/compas,compas,esquinas);
         cout << res << endl;
 
     }
