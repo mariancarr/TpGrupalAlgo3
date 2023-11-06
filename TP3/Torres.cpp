@@ -100,23 +100,30 @@ int main(){
                 }
             }
         }
+
         int cantSeccionesFil = 0;
         int cantSeccionesCol = 0;
         for(int i = 0; i<tam;i++){
             cantSeccionesFil += contarPosiblesFila(i, tablero);
             cantSeccionesCol += contarPosiblesCol(i, tablero);
         }
+
         int cantSecciones = cantSeccionesCol + cantSeccionesFil;
         adj = vector<vector<int>>(cantSecciones+2);
         m = cantSecciones+2;
-        //Un nodo por cada fila, uno por cada columna, fuente y sumidero
+
+        //Un nodo por cada seccion de las filas,
+        //uno por cada seccion de las columnas, fuente y sumidero
         //Nodo 0 = fuente
-        //Nodos 1 a tablero.size() = filas
-        //Nodos tablero.size()+1 a tablero.size()*2 = columnas
-        //Nodo tablero.size()*2+1 = sumidero
+        //Nodos 1 a cantSeccionesFil = secciones filas
+        //Nodos cantSeccionesFil+1 a cantSecciones = secciones columnas
+        //Nodo cantSecciones+1 = sumidero
+
         capacity = vector<vector<int>>(cantSecciones+2, vector<int>(cantSecciones+2, -inf));
         vector<vector<pair<int, int>>> secciones(tam,(vector<pair<int, int>>(tam, {-1, -1})));
         //El valor que guarda la matriz es {seccion fila, seccion columna}
+        //Cada casillero va a ser distinto a todos los demas, moverse por una fila o columna cambia su seccion
+        
         int countFil = 0;
         bool elAnteriorEstaRoto = true;
         for(int i = 0;i<secciones.size();i++) {
@@ -133,6 +140,8 @@ int main(){
             }
             elAnteriorEstaRoto = true;
         }
+        //Este for arma las filas en la matriz secciones
+
         int countCol = cantSeccionesFil;
         elAnteriorEstaRoto = true;
         for(int j = 0;j<secciones.size();j++){
@@ -149,6 +158,8 @@ int main(){
             }
             elAnteriorEstaRoto = true;
         }
+        //Este for arma las columnas en la matriz secciones
+
         for(int i = 0;i<tam;i++){
             for(int j = 0;j<tam;j++){
                 if(!tablero[i][j]){
@@ -159,6 +170,8 @@ int main(){
                 }
             }
         }
+        //Este for arma la lista de adyacencia entre los nodos 1 a cantSecciones
+
         for(int i = 1;i<=cantSeccionesFil;i++){
             adj[0].push_back(i);
             capacity[0][i] = 1;
@@ -171,6 +184,7 @@ int main(){
             adj[cantSecciones+1].push_back(i);
             capacity[cantSecciones+1][i] = 0;
         }
+        //Estos dos for unen los nodos al sumidero y fuente segun corresponda
 
         cout << maxflow(0, adj.size()-1) << endl;
     }
