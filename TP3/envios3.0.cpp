@@ -1,4 +1,5 @@
 /* caso que lo rompe
+ 1
  4 4 3
  1 2 15
  2 3 4
@@ -78,8 +79,8 @@ void envios(int piso, int techo,int const compas,int esquinas){
         res=0;
     }else{
         int max = divCapacidades(mid,esquinas);
-        if(compas == max){
-            while(compas == max){
+        if(compas == max-(max%compas)){
+            while(compas == max-(max%compas)){
                 mid++;
                 max = divCapacidades(mid ,esquinas);
             }
@@ -91,7 +92,7 @@ void envios(int piso, int techo,int const compas,int esquinas){
             envios(mid,techo,compas,esquinas);
         }
     }
-
+    return;
 }
 
 int main(){
