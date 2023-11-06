@@ -9,6 +9,8 @@ vector<vector<int>> capacity;
 vector<vector<int>> adj;
 int m = 0;
 
+//El codigo usado de ford-fulkerson lo sacamos del campus
+
 int contarPosiblesFila(int fila, vector<vector<bool>>& tablero){
     bool vengoDePedacito = false;
     int count = 0;
