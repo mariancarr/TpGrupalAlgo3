@@ -65,7 +65,7 @@ int divCapacidades(int mid,int esquinas){
 
 void envios(int piso, int techo,int const compas,int esquinas){
     if (techo-piso <= 1){
-        while(compas == divCapacidades(piso+1 ,esquinas)){
+        while(compas == divCapacidades(piso+1 ,esquinas)){ //Más de un mid pueden tener el mismo maxFlow, quiero el más grande
             piso++;
         }
         res=piso*compas;
