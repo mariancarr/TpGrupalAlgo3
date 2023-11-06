@@ -5,7 +5,7 @@
  3 4 7
  2 4 8
  
- da 9 y deberia dar 14 */
+ da 9 y deberia dar 12 */
  
 #include <queue>
 #include <iostream>
