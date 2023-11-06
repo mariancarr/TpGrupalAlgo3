@@ -1,12 +1,38 @@
-/* caso que lo rompe
- 4 4 3
- 1 2 15
- 2 3 4
- 3 4 7
- 2 4 8
- 
- da 9 y deberia dar 12 */
- 
+/*
+5
+
+4 4 3
+1 2 15
+2 3 4
+3 4 7
+2 4 8
+
+3 3 3
+1 3 12
+1 2 12
+2 3 12
+
+3 3 3
+1 3 3
+1 2 4
+2 3 5
+
+4 4 2
+1 2 15
+2 4 7
+2 3 4
+3 4 7
+
+4 4 5
+1 2 2
+1 3 7
+2 4 5
+3 4 2
+
+
+ 12,18,6,8,0
+  */
+
 #include <queue>
 #include <iostream>
 #include<vector>
@@ -16,8 +42,9 @@ int inf = 1e7;
 vector<vector<int>> capacity;
 vector<vector<int>> OGcap;
 vector<vector<int>> adj;
+int res=0;
 
-//codigo de max flow sacado de https://cp-algorithms.com/graph/edmonds_karp.html (link que esta en el campus)
+//código de max flow sacado de https://cp-algorithms.com/graph/edmonds_karp.html (link que está en el campus)
 int bfs(int s, int t, vector<int>& parent) {
     fill(parent.begin(), parent.end(), -1);
     parent[s] = -2;
@@ -61,25 +88,36 @@ int maxflow(int s, int t) {
 
     return flow;
 }
-
-int envios(int piso, int techo,int const compas,int esquinas){
-    int mid = (piso + techo)/2; //cantidad de herramientas que carga 1 persona
-
-
+int divCapacidades(int mid,int esquinas){
     capacity = vector<vector<int>>(esquinas + 1, vector<int>(esquinas+1,0));
     for (int i = 0; i < adj.size(); i++) {
         for (int j = 0; j < adj[i].size(); j++) {
             capacity[i][adj[i][j]] = OGcap[i][adj[i][j]]/mid;
         }
     }
-    int max = maxflow(1, esquinas);
-    if(compas == max){
-        return mid*compas;
-    }else if(compas>max){
-        envios(piso,mid,compas,esquinas);
+    return maxflow(1, esquinas);
+}
+
+void envios(int piso, int techo,int const compas,int esquinas){
+    int mid = (piso + techo)/2; //cantidad de herramientas que carga 1 persona
+    if (mid==0){
+        res=0;
     }else{
-        envios(mid,techo,compas,esquinas);
+        int max = divCapacidades(mid,esquinas);
+        if(compas == max-(max%compas)){
+            while(compas == max-(max%compas)){
+                mid++;
+                max = divCapacidades(mid ,esquinas);
+            }
+            mid--;
+            res = mid*compas;
+        }else if(compas>max){
+            envios(piso,mid,compas,esquinas);
+        }else{
+            envios(mid,techo,compas,esquinas);
+        }
     }
+    return;
 }
 
 int main(){
@@ -103,13 +141,14 @@ int main(){
         capacity=OGcap;
 
         int max=maxflow(1, esquinas);
-        int res = 0;
+        res = 0;
         if(max-(max%compas) ==compas)
             res=compas;
         else if (max>compas)
-            res = envios(2,max/compas,compas,esquinas);
+            envios(2,max/compas,compas,esquinas);
 
         cout << res << endl;
+
     }
     return 0;
 }
