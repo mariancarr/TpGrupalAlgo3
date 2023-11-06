@@ -3,17 +3,18 @@
 #include<vector>
 #include <algorithm>
 using namespace std;
-int INF = 1000000;
-vector<vector<int>> mFlow;
+int inf = 1e7;
 vector<vector<int>> capacity;
+vector<vector<int>> OGcap;
 vector<vector<int>> adj;
+int res=0;
 
-
+//código de max flow sacado de https://cp-algorithms.com/graph/edmonds_karp.html (link que está en el campus)
 int bfs(int s, int t, vector<int>& parent) {
     fill(parent.begin(), parent.end(), -1);
     parent[s] = -2;
     queue<pair<int, int>> q;
-    q.push({s, INF});
+    q.push({s, inf});
 
     while (!q.empty()) {
         int cur = q.front().first;
@@ -39,22 +40,44 @@ int maxflow(int s, int t) {
     vector<int> parent(t+1);
     int new_flow;
 
-    while (new_flow = bfs(s, t, parent)) {
+    while ((new_flow = bfs(s, t, parent))) {
         flow += new_flow;
         int cur = t;
         while (cur != s) {
             int prev = parent[cur];
             capacity[prev][cur] -= new_flow;
             capacity[cur][prev] += new_flow;
-
-
-            mFlow[prev][cur] += new_flow;
-            mFlow[cur][prev] -= new_flow;
             cur = prev;
         }
     }
 
     return flow;
+}
+int divCapacidades(int mid,int esquinas){
+    capacity = vector<vector<int>>(esquinas + 1, vector<int>(esquinas+1,0));
+    for (int i = 0; i < adj.size(); i++) {
+        for (int j = 0; j < adj[i].size(); j++) {
+            capacity[i][adj[i][j]] = OGcap[i][adj[i][j]]/mid;
+        }
+    }
+    return maxflow(1, esquinas);
+}
+
+void envios(int piso, int techo,int const compas,int esquinas){
+    if (techo-piso <= 1){
+        while(compas == divCapacidades(piso+1 ,esquinas)){
+            piso++;
+        }
+        res=piso*compas;
+    }else{
+        int mid = (piso + techo)/2; //cantidad de herramientas que carga 1 persona
+        int max = divCapacidades(mid,esquinas);
+        if(compas>max){
+            envios(piso,mid,compas,esquinas);
+        }else{
+            envios(mid,techo,compas,esquinas);
+        }
+    }
 }
 
 int main(){
@@ -62,70 +85,26 @@ int main(){
     cin >> n;
 
     for (int c = 0; c < n; c++) {
-        int res;
-        int esquinas, calles, companeros;
-        cin >> esquinas >> calles >> companeros;
+        int  esquinas, calles, compas;
+        cin >>esquinas>> calles >> compas;
 
         //lista adyacencia
-        capacity = vector<vector<int>>(esquinas + 1, vector<int>(esquinas+1,-1));
+        OGcap = vector<vector<int>>(esquinas + 1, vector<int>(esquinas+1,0));
         adj = vector<vector<int>>(esquinas + 1,vector<int>());
-        mFlow = vector<vector<int>>(esquinas + 1,vector<int>(esquinas + 1, 0));
         int s, d, cant;
         for(int i = 0; i < calles; i++){
             cin >> s >> d >> cant;
-            capacity[s][d] = cant;
-            capacity[d][s] = cant;
+            OGcap[s][d] = cant;
             adj[s].push_back(d);
-            adj[d].push_back(s);
         }
+        capacity = vector<vector<int>>(esquinas + 1, vector<int>(esquinas+1,0));
+        capacity=OGcap;
 
-        int maxi = maxflow(1, esquinas);
-        if(companeros > maxi){
-            res = 0;
-        }
+        int max=maxflow(1, esquinas);
+        res = 0;
+        envios(0,max/compas,compas,esquinas);
+        cout << res << endl;
 
-        else{
-            int mini = maxi / companeros;
-            int l= 0, t = mini;
-            int aux = 0;
-            bool solucion = false;
-            while(!solucion){
-                int mid;
-                if((l+t) % 2 == 0){
-                    mid = (l + t) / 2;
-                }
-
-                else{
-                    mid = ((l + t) / 2) + 1;
-                }
-                int flow;
-                for(int k = 0; k < esquinas; k++) {
-                    flow = mFlow[esquinas][k] / -1;
-                    flow = flow / mid;
-                    aux = aux + flow;
-                }
-
-                if(aux > companeros){
-                    l = mid;
-                }
-
-                else if(aux < companeros){
-                    t = mid;
-                }
-                else if(aux == companeros){
-                    mini = mid;
-                    solucion = true;
-                }
-                aux = 0;
-            }
-
-            res = mini * companeros;
-        }
-
-        cout << res;
     }
     return 0;
 }
-
-
-
