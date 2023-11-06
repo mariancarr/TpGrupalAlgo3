@@ -60,6 +60,7 @@ int main(){
             cin >> entrada >> salida;
             pasadizos.push_back({entrada, salida});
         }
+        sort(pasadizos.begin(), pasadizos.end());
 
         //Los pares en la lista de adyacencia son {nodo, costo}
         vector<set<pair<int, int>>> listaAdy(cantSalones*4+2);
@@ -90,11 +91,10 @@ int main(){
         //Los nodos que van del 1 a cantSalones(inclusive) son los que usan 0 pasadizos, los que van de cantSalones+1
         //a cantSalones*2 son los que usan 1 pasadizo y asi sucesivamente
 
-        //La distancia de ir del nodo 0 al 1 es 1, si va al primer nodo pero en la situacion en la que se usa algun
-        //pasadizo, el costo es infinito porque no tiene sentido
+        //La distancia de ir del nodo 0 al 1 es 1
 
         //La distancia de ir del ultimo salon (habiendo usado cualquier cantidad de pasadizos)
-        //al cantSalones*4+1 es 0, porque Lamponne tiene que llegar alultimo salon,
+        //al cantSalones*4+1 es 0, porque Lamponne tiene que llegar al ultimo salon,
         //se agrega este ultimo nodo por las distintas posibilidades de pasadizos que se tienen.
 
         int res = dijkstra(listaAdy, 0);
